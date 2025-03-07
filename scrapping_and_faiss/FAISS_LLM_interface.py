@@ -7,14 +7,29 @@ from sentence_transformers import SentenceTransformer
 import json
 from typing import List, Dict, Tuple, Optional
 from load_FAISS_pkl import init_faiss, get_context_for_query
+from dotenv import load_dotenv
+from pathlib import Path
+
 
 # using biomistral-7b for now
-API_URL = "https://api-inference.huggingface.co/models/BioMistral/BioMistral-7B"
+# API_URL = "https://api-inference.huggingface.co/models/BioMistral/BioMistral-7B"
+API_URL = "https://api-inference.huggingface.co/models/google/flan-t5-small" # testing other models
+
+
+# get dir one level up from curr file
+base_dir = Path(__file__).parent.parent
+
+# load .env from base
+load_dotenv(os.path.join(base_dir, '.env'))
 
 # load api token
-HUGGINGFACE_API_TOKEN = os.getenv("HUGGINGFACE_API_TOKEN", "")  
+HUGGINGFACE_API_TOKEN = os.getenv("HUGGINGFACE_API_TOKEN", "")
+# Debug: Check if token was loaded and what it looks like
+print(f"Token loaded: {'Yes' if HUGGINGFACE_API_TOKEN else 'No'}")
+print(f"Token first 10 chars: {HUGGINGFACE_API_TOKEN[:10]}...")
 headers = {"Authorization": f"Bearer {HUGGINGFACE_API_TOKEN}"} if HUGGINGFACE_API_TOKEN else {}
-
+# Debug: Check header
+print(f"Authorization header: {headers.get('Authorization', 'None')}")
 # load embedding model locally
 model = SentenceTransformer('all-MiniLM-L6-v2')
 
