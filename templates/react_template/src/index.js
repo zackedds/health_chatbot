@@ -18,7 +18,7 @@
 
 import React from "react";
 import ReactDOM from "react-dom";
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -40,6 +40,16 @@ class ExampleLayout extends React.Component {
       </div>
     );
   }
+}
+
+function handleTransfer(query) {
+  fetch('/query', {
+      method: 'POST',
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({"query": count})
+  }).then(() => {
+      console.log("POST: " + count)
+  })
 }
 
 function PromptInput() {
@@ -68,8 +78,25 @@ function PromptInput() {
     setVal(value)
   };
 
+  useEffect(() => {
+    fetch("http://localhost:5000/response")
+      .then(response => response.json())
+      .then(data => setMessages(data.messages))
+      .catch(error => console.error("Error fetching messages:", error));
+  }, []);
+
   const pushFormData = () => { 
-    setOutputVal(val)
+    setOutputVal(val);
+    fetch("http://localhost:5000/query", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message: val })
+    })
+    .then(response => response.json())
+    .then(data => setMessages(data.messages))
+    .catch(error => console.error("Error sending message:", error));
   }
 
   return (
