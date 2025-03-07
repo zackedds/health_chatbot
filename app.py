@@ -8,17 +8,9 @@ CORS(app)  # Allow cross-origin requests
 
 messages = []  # Simple message store
 
-@app.route("/", methods=["GET"])
-def index():
-    return render_template("index.html", messages=messages)
-
-@app.route("/send_message", methods=["POST"])
-def send_message():
-    message = request.form.get("message")
-    if message:
-        messages.append(message)  # Store the message
-        print(messages)
-    return render_template("index.html", messages=messages)  # Re-render page
+#@app.route("/", methods=["GET"])
+#def index():
+#    return render_template("index.html", messages=messages)
 
 # New API route to fetch messages
 @app.route("/response", methods=["GET"])
@@ -28,11 +20,12 @@ def get_messages():
 # New API route to receive messages
 @app.route("/query", methods=["POST"])
 def receive_message():
-    data = request.json
+    data = request.form
     message = data.get("message")
     if message:
+        print(message)
         messages.append(message)
-    return jsonify({"status": "success", "messages": messages})
+    return jsonify({"status": "success", "messages": "messages"})
 
 if __name__ == "__main__":
     app.run(debug=True)
