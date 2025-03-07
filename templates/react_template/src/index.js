@@ -86,8 +86,8 @@ function PromptInput() {
   // }, []);
 
   const pushFormData = () => {
-    const data = val;
-    data.append('textInput', value);
+    const data = new FormData();
+    data.append('textInput', val);
     fetch('http://localhost:5000/query', {
         method: 'POST',
         body: data,
