@@ -78,25 +78,23 @@ function PromptInput() {
     setVal(value)
   };
 
-  useEffect(() => {
-    fetch("http://localhost:5000/response")
-      .then(response => response.json())
-      .then(data => setMessages(data.messages))
-      .catch(error => console.error("Error fetching messages:", error));
-  }, []);
+  // useEffect(() => {
+  //   fetch("http://localhost:5000/response")
+  //     .then(response => response.json())
+  //     .then(data => setMessages(data.messages))
+  //     .catch(error => console.error("Error fetching messages:", error));
+  // }, []);
 
-  const pushFormData = () => { 
-    setOutputVal(val);
-    fetch("http://localhost:5000/query", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ message: val })
+  const pushFormData = () => {
+    const data = val;
+    data.append('textInput', value);
+    fetch('http://localhost:5000/query', {
+        method: 'POST',
+        body: data,
     })
     .then(response => response.json())
-    .then(data => setMessages(data.messages))
-    .catch(error => console.error("Error sending message:", error));
+    .then(result => console.log(result))
+    .catch(error => console.error(error));
   }
 
   return (
