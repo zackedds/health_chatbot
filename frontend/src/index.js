@@ -42,18 +42,6 @@ class ExampleLayout extends React.Component {
   }
 }
 
-/*
-function handleTransfer(query) {
-  fetch('/query', {
-      method: 'POST',
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({"query": count})
-  }).then(() => {
-      console.log("POST: " + count)
-  })
-}
-*/
-
 function PromptInput() {
 
   // const [showPassword, setShowPassword] = React.useState(false);
@@ -80,14 +68,8 @@ function PromptInput() {
     setVal(value)
   };
 
-  // useEffect(() => {
-  //   fetch("http://localhost:5000/response")
-  //     .then(response => response.json())
-  //     .then(data => setMessages(data.messages))
-  //     .catch(error => console.error("Error fetching messages:", error));
-  // }, []);
-
   const pushFormData = () => {
+    setOutputVal(val)
     const data = new FormData();
     data.append('message', String(val));
     fetch('http://127.0.0.1:5000/query', {
