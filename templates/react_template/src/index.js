@@ -42,6 +42,7 @@ class ExampleLayout extends React.Component {
   }
 }
 
+/*
 function handleTransfer(query) {
   fetch('/query', {
       method: 'POST',
@@ -51,6 +52,7 @@ function handleTransfer(query) {
       console.log("POST: " + count)
   })
 }
+*/
 
 function PromptInput() {
 
@@ -87,8 +89,8 @@ function PromptInput() {
 
   const pushFormData = () => {
     const data = new FormData();
-    data.append('textInput', val);
-    fetch('http://localhost:5000/query', {
+    data.append('message', String(val));
+    fetch('http://127.0.0.1:5000/query', {
         method: 'POST',
         body: data,
     })
