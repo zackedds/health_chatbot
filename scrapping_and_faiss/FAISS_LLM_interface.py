@@ -6,7 +6,7 @@ import faiss
 from sentence_transformers import SentenceTransformer
 import json
 from typing import List, Dict, Tuple, Optional
-from FAISS_from_json import initialize_faiss, get_context_for_query
+from load_FAISS_pkl import init_faiss, get_context_for_query
 
 # using biomistral-7b for now
 API_URL = "https://api-inference.huggingface.co/models/BioMistral/BioMistral-7B"

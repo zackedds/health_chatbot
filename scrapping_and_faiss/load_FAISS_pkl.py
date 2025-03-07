@@ -13,8 +13,8 @@ index = None
 metadata = None
 scraped_data = None
 
-def init_faiss(faiss_index_path="faiss_index.pkl", 
-               scraped_data_path="scraped_data_clean.json"):
+def init_faiss(faiss_index_path="scrapping_and_faiss/faiss_index.pkl", 
+               scraped_data_path="scrapping_and_faiss/scraped_data_clean.json"):
     """
     Initializes FAISS index and metadata and loads the scraped data.
 
@@ -28,14 +28,14 @@ def init_faiss(faiss_index_path="faiss_index.pkl",
     global index, metadata, scraped_data
 
     # Load the FAISS index
-    with open("faiss_index.pkl", "rb") as f:
+    with open(faiss_index_path, "rb") as f:
         data = pickle.load(f)
 
     index = data["index"]
     metadata = data["metadata"]
 
     # Load the scraped data to look up full text after match found with FAISS
-    with open("scraped_data_clean.json", "r", encoding="utf-8") as f:
+    with open(scraped_data_path, "r", encoding="utf-8") as f:
         scraped_data = json.load(f)
 
     return True
