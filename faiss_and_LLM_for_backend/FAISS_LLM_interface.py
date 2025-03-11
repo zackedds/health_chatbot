@@ -13,7 +13,9 @@ from pathlib import Path
 
 # using biomistral-7b for now
 # API_URL = "https://api-inference.huggingface.co/models/BioMistral/BioMistral-7B"
-API_URL = "https://api-inference.huggingface.co/models/google/flan-t5-small" # testing other models
+# API_URL = "https://api-inference.huggingface.co/models/google/flan-t5-small" # testing other models
+# API_URL ="https://api-inference.huggingface.co/models/facebook/bart-large-cnn"
+API_URL = "https://api-inference.huggingface.co/models/tiiuae/falcon-7b-instruct"
 
 
 # get dir one level up from curr file
@@ -33,43 +35,42 @@ print(f"Authorization header: {headers.get('Authorization', 'None')}")
 # load embedding model locally
 model = SentenceTransformer('all-MiniLM-L6-v2')
 
-def query_biomistral(prompt: str) -> str:
+def query_biomistral(prompt: str, user_query: str) -> str:
     """
-    Query the BioMistral7B model with a given prompt.
-    
-    Parameters:
-        prompt (str): The prompt to send to the model
-        
-    Returns:
-        str: The generated response
+    Query the Hugging Face API and return the model-generated response
     """
     payload = {
         "inputs": prompt,
-        "parameters": { # these params can be tuned
-            "max_new_tokens": 512,
-            "temperature": 0.7,
-            "top_p": 0.95,
+        "parameters": {
+            "max_new_tokens": 256,
+            "temperature": 0.6,
+            "top_p": 0.85,
             "do_sample": True
         }
     }
-    
+
     try:
         response = requests.post(API_URL, headers=headers, json=payload)
         if response.status_code != 200:
-            print(f"Error querying BioMistral7B: { \
-                response.status_code} - {response.text}")
-            return "Sorry, there was an error processing your request. Please try again later."
-        
+            print(f"Error querying model: {response.status_code} - {response.text}")
+            return "Sorry, there was an error processing your request."
+
         result = response.json()
-        # format based on HF API
-        if isinstance(result, list) and result and "generated_text" in result[0]:
-            return result[0]["generated_text"]
-        else:
-            # need to clarify what BioMistral7B returns exactly
-            return str(result)
+
+        if isinstance(result, list) and "generated_text" in result[0]:
+            full_response = result[0]["generated_text"].strip()
+
+            # Remove query from LLM response
+            if full_response.lower().startswith(user_query.lower()):
+                full_response = full_response[len(user_query):].strip()
+
+            return full_response
+
+        return str(result)
+
     except Exception as e:
-        print(f"Exception while querying BioMistral7B: {e}")
-        return "Sorry, an unexpected error occurred. Please try again later."
+        print(f"Exception while querying model: {e}")
+        return "Sorry, an unexpected error occurred."
 
 def generate_rag_prompt(query: str, contexts: List[Dict]) -> str:
     """
@@ -83,11 +84,12 @@ def generate_rag_prompt(query: str, contexts: List[Dict]) -> str:
         str: The formatted prompt for the LLM
     """
     # split up prompt init to best try to stay within bounds for PEP8 
-    prompt = "You are a helpful assistant for McKinley Health Center. "
-    prompt += "Answer the following query based on the provided information "
-    prompt += "only. If you cannot find the answer in the provided information,"
-    prompt += " admit that you don't know rather than making up "
-    prompt += "information.\n\n"
+    prompt = (
+        "You are an information extractor. "
+        "Using ONLY the following website excerpts, extract and return the sentences that directly answer the query. "
+        "Do not add any additional commentary, advice, or generic medical disclaimers. "
+        "If none of the provided excerpts contain an answer, simply respond: 'No relevant information available.'\n\n"
+    )
     
     # add in contexts retrieved from FAISS
     prompt += "Here is information that might help answer the query:\n"
@@ -98,44 +100,34 @@ def generate_rag_prompt(query: str, contexts: List[Dict]) -> str:
     
     # add user query into prompt
     prompt += f"Query: {query}\n"
-    prompt += "Response:"
     
     return prompt
 
 def process_query(query: str) -> Dict:
     """
     Process a user query through the RAG system and return the result.
-    
-    Parameters:
-        query (str): The user's query
-        
-    Returns:
-        Dict containing the response and metadata
     """
-    # get contexts from FAISS
+    # Get contexts from FAISS
     contexts = get_context_for_query(query)
-    
-    # generate rag prompt using FAISS
+
     rag_prompt = generate_rag_prompt(query, contexts)
-    
-    # actually query LLM
-    llm_response = query_biomistral(rag_prompt)
-    
-    # return the response and metadata
+
+    # Query LLM while passing the original user query to strip repetition. WIP, need to fix the stripping functionality
+    llm_response = query_biomistral(rag_prompt, query)
+
     return {
         "query": query,
-        "response": llm_response,
-        "sources": [{"title": ctx["title"], "url": ctx["url"]} for ctx in contexts]
+        "model_response": llm_response.strip(),  # Ensure only the model's response is returned
+        "sources": [{"title": ctx["title"], "url": ctx["url"]} for ctx in contexts],
     }
 
 # Example of usage for testing
 if __name__ == "__main__":
-    
     test_query = "What mental health services are available at McKinley Health Center?"
     result = process_query(test_query)
-    
-    print("Query:", result["query"])
-    print("\nResponse:", result["response"])
-    print("\nSources:")
+
+    print("\n**Query:**", result["query"])
+    print("\n**Model Response:**\n", result["model_response"])  # Fixed model response
+    print("\n**Sources:**")
     for source in result["sources"]:
-        print(f"- {source['title']} ({source['url']})")  
+        print(f"- {source['title']} ({source['url']})")
