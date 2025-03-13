@@ -2,7 +2,7 @@ import os
 from flask import Flask, flash, redirect, render_template, request, session, jsonify
 from flask_session import Session
 from flask_cors import CORS  # Enable CORS for React frontend
-from scrapping_and_faiss_dev.FAISS_LLM_interface_prompted import process_query_and_format_result
+from faiss_and_LLM_for_backend.FAISS_LLM_interface_prompted import process_query_and_format_result
 
 app = Flask(__name__)
 CORS(app)  # Allow cross-origin requests
