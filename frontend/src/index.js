@@ -74,12 +74,12 @@ function PromptInput() {
   const pushFormData = () => {
 
     const data = new FormData();
-    data.append('message', String(val));
+    data.append('query', String(val));
     fetch('http://127.0.0.1:5000/query', {
       method: 'POST',
       body: data,
     })
-      .then(response => response.json())
+      .then(response => console.log(response.json()))
       .then(result => console.log(result))
       .catch(error => console.error(error));
 

@@ -3,3 +3,4 @@ Flask-Session
 requests
 npm
 flask-cors
+numpy
