@@ -13,28 +13,13 @@ messages = []  # Simple message store
 #def index():
 #    return render_template("index.html", messages=messages)
 
-# New API route to fetch messages
-@app.route("/response", methods=["GET"])
-def get_messages():
-    return jsonify({"messages": messages})
-
 # New API route to receive messages
 @app.route("/query", methods=["POST"])
-def receive_message():
+def getApiResponse():
     data = request.form
-    message = data.get("message")
-    if message:
-        print(message)
-        messages.append(message)
-    return jsonify({"status": "success", "messages": "messages"})
-
-@app.route('/query_api', methods=['POST'])
-def query_api():
-    data = request.get_json()
-    query = data.get('query')
-    if not query:
-        return jsonify({"error": "No query provided"}), 400
-
+    query = data.get("query")
+    if query:
+        queries.append(query)
     result = process_query_and_format_result(query)
     return jsonify(result)
 
