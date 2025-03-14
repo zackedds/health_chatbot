@@ -30,17 +30,23 @@ import InputLabel from "@mui/material/InputLabel"
 import "../src/styles.css"
 
 
-class ExampleLayout extends React.Component {
-
-  render() {
-    return (
-      <div style={{ background: "lightblue", display: "flex", alignItems: "center", width: "100%", height: "100vh", justifyContent: "center" }}>
-        <br />
-        <br />
-        <PromptInput />
-      </div>
-    );
-  }
+function ChatBot() {
+  return (
+    <div
+      style={{
+        background: "lightblue",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: "100%",
+        height: "100vh"
+      }}
+    >
+      <br />
+      <br />
+      <PromptInput />
+    </div>
+  );
 }
 
 function PromptInput() {
@@ -74,12 +80,12 @@ function PromptInput() {
   const pushFormData = () => {
 
     const data = new FormData();
-    data.append('query', String(val));
+    data.append('message', String(val));
     fetch('http://127.0.0.1:5000/query', {
       method: 'POST',
       body: data,
     })
-      .then(response => console.log(response.json()))
+      .then(response => response.json())
       .then(result => console.log(result))
       .catch(error => console.error(error));
 
@@ -165,4 +171,5 @@ function PromptInput() {
 
 const contentDiv = document.getElementById("root");
 const gridProps = window.gridProps || {};
-ReactDOM.render(React.createElement(ExampleLayout, gridProps), contentDiv);
+const root = ReactDOM.createRoot(contentDiv);
+root.render(<ChatBot {...gridProps} />);
