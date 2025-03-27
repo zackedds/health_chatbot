@@ -9,13 +9,15 @@ from typing import List, Dict, Tuple, Optional
 from load_FAISS_pkl import init_faiss, get_context_for_query
 from dotenv import load_dotenv
 from pathlib import Path
+import ast
 
 
 # using biomistral-7b for now
 # API_URL = "https://api-inference.huggingface.co/models/BioMistral/BioMistral-7B"
 # API_URL = "https://api-inference.huggingface.co/models/google/flan-t5-small" # testing other models
 # API_URL ="https://api-inference.huggingface.co/models/facebook/bart-large-cnn"
-API_URL = "https://api-inference.huggingface.co/models/tiiuae/falcon-7b-instruct"
+# API_URL = "https://api-inference.huggingface.co/models/tiiuae/falcon-7b-instruct"
+API_URL = "https://router.huggingface.co/nebius/v1/chat/completions"
 
 
 # get dir one level up from curr file
@@ -27,11 +29,11 @@ load_dotenv(os.path.join(base_dir, '.env'))
 # load api token
 HUGGINGFACE_API_TOKEN = os.getenv("HUGGINGFACE_API_TOKEN", "")
 # Debug: Check if token was loaded and what it looks like
-print(f"Token loaded: {'Yes' if HUGGINGFACE_API_TOKEN else 'No'}")
-print(f"Token first 10 chars: {HUGGINGFACE_API_TOKEN[:10]}...")
+# print(f"Token loaded: {'Yes' if HUGGINGFACE_API_TOKEN else 'No'}")
+# print(f"Token first 10 chars: {HUGGINGFACE_API_TOKEN[:10]}...")
 headers = {"Authorization": f"Bearer {HUGGINGFACE_API_TOKEN}"} if HUGGINGFACE_API_TOKEN else {}
 # Debug: Check header
-print(f"Authorization header: {headers.get('Authorization', 'None')}")
+# print(f"Authorization header: {headers.get('Authorization', 'None')}")
 # load embedding model locally
 model = SentenceTransformer('all-MiniLM-L6-v2')
 
@@ -40,13 +42,20 @@ def query_biomistral(prompt: str, user_query: str) -> str:
     Query the Hugging Face API and return the model-generated response
     """
     payload = {
-        "inputs": prompt,
+        # "inputs": prompt,
+        "messages": [
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ],
         "parameters": {
             "max_new_tokens": 256,
             "temperature": 0.6,
             "top_p": 0.85,
             "do_sample": True
-        }
+        },
+        "model": "aaditya/Llama3-OpenBioLLM-70B"
     }
 
     try:
@@ -84,11 +93,17 @@ def generate_rag_prompt(query: str, contexts: List[Dict]) -> str:
         str: The formatted prompt for the LLM
     """
     # split up prompt init to best try to stay within bounds for PEP8 
+    # prompt = (
+    #     "You are an information extractor. "
+    #     "Using ONLY the following website excerpts, extract and return the sentences that directly answer the query. "
+    #     "Do not add any additional generic medical disclaimers, but feel free to point the user to sources they might find useful."
+    #     "Format this in a way such that it sounds conversational, rather than you quoting the provided excerpts."
+    #     "If none of the provided excerpts contain an answer, simply respond: 'No relevant information available.'\n\n"
+    # )
     prompt = (
-        "You are an information extractor. "
-        "Using ONLY the following website excerpts, extract and return the sentences that directly answer the query. "
-        "Do not add any additional commentary, advice, or generic medical disclaimers. "
-        "If none of the provided excerpts contain an answer, simply respond: 'No relevant information available.'\n\n"
+        "You are a friendly and knowledgeable assistant. Based on the following website excerpts, please provide a conversational and comprehensive answer to the query. "
+        "Instead of just repeating the text, synthesize the information into a coherent narrative and feel free to ask follow-up questions if relevant. "
+        "Make sure the answer is engaging and helpful without adding unnecessary disclaimers.\n\n"
     )
     
     # add in contexts retrieved from FAISS
@@ -124,10 +139,25 @@ def process_query(query: str) -> Dict:
 # Example of usage for testing
 if __name__ == "__main__":
     test_query = "What mental health services are available at McKinley Health Center?"
+    # test_query = "can i talk to someone about my anxiety?"
     result = process_query(test_query)
 
     print("\n**Query:**", result["query"])
-    print("\n**Model Response:**\n", result["model_response"])  # Fixed model response
+    # print("\n**Model Response:**\n", json.loads(result["model_response"])["choices"][0]["message"]["content"])  # Fixed model response
+    print("\n**Model Response:**\n", ast.literal_eval(result["model_response"])["choices"][0]["message"]["content"])
     print("\n**Sources:**")
     for source in result["sources"]:
         print(f"- {source['title']} ({source['url']})")
+
+# TODO: generate summaries for each of the pages and can append those 
+# summaries to the prompt 
+# Text splitters in the vector DB, parent-child text splitting, child is psec
+# feed child for spec retrieval, feed parent to final of pipeline to get user response
+# child is raw info, 
+# cross-encoder re-ranking
+# langchain is another rag option
+# get top k results, from those you can query the LLM to get the most relevant
+# facts for the user query along with the child text, then you query the llm 
+# again with the most relevant facts, along with generated summaries, and the 
+# parent text to give a more user friendly response
+# also implement memory 
