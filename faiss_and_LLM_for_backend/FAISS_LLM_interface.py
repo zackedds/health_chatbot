@@ -29,11 +29,11 @@ load_dotenv(os.path.join(base_dir, '.env'))
 # load api token
 HUGGINGFACE_API_TOKEN = os.getenv("HUGGINGFACE_API_TOKEN", "")
 # Debug: Check if token was loaded and what it looks like
-print(f"Token loaded: {'Yes' if HUGGINGFACE_API_TOKEN else 'No'}")
-print(f"Token first 10 chars: {HUGGINGFACE_API_TOKEN[:10]}...")
+# print(f"Token loaded: {'Yes' if HUGGINGFACE_API_TOKEN else 'No'}")
+# print(f"Token first 10 chars: {HUGGINGFACE_API_TOKEN[:10]}...")
 headers = {"Authorization": f"Bearer {HUGGINGFACE_API_TOKEN}"} if HUGGINGFACE_API_TOKEN else {}
 # Debug: Check header
-print(f"Authorization header: {headers.get('Authorization', 'None')}")
+# print(f"Authorization header: {headers.get('Authorization', 'None')}")
 # load embedding model locally
 model = SentenceTransformer('all-MiniLM-L6-v2')
 
@@ -93,12 +93,17 @@ def generate_rag_prompt(query: str, contexts: List[Dict]) -> str:
         str: The formatted prompt for the LLM
     """
     # split up prompt init to best try to stay within bounds for PEP8 
+    # prompt = (
+    #     "You are an information extractor. "
+    #     "Using ONLY the following website excerpts, extract and return the sentences that directly answer the query. "
+    #     "Do not add any additional generic medical disclaimers, but feel free to point the user to sources they might find useful."
+    #     "Format this in a way such that it sounds conversational, rather than you quoting the provided excerpts."
+    #     "If none of the provided excerpts contain an answer, simply respond: 'No relevant information available.'\n\n"
+    # )
     prompt = (
-        "You are an information extractor. "
-        "Using ONLY the following website excerpts, extract and return the sentences that directly answer the query. "
-        "Do not add any additional generic medical disclaimers, but feel free to point the user to sources they might find useful."
-        "Format this in a way such that it sounds conversational, rather than you quoting the provided excerpts."
-        "If none of the provided excerpts contain an answer, simply respond: 'No relevant information available.'\n\n"
+        "You are a friendly and knowledgeable assistant. Based on the following website excerpts, please provide a conversational and comprehensive answer to the query. "
+        "Instead of just repeating the text, synthesize the information into a coherent narrative and feel free to ask follow-up questions if relevant. "
+        "Make sure the answer is engaging and helpful without adding unnecessary disclaimers.\n\n"
     )
     
     # add in contexts retrieved from FAISS
