@@ -29,6 +29,19 @@ import InputLabel from "@mui/material/InputLabel"
 
 import "../src/styles.css"
 
+window.addEventListener(
+  'error',
+  (event) => {
+    if (
+      event.message &&
+      (event.message.includes('ResizeObserver loop limit exceeded')) || 
+      event.message.includes('ResizeObserver loop completed')) 
+    {
+      event.stopImmediatePropagation();
+    }
+  },
+  true
+);
 
 function ChatBot() {
   return (
@@ -39,12 +52,12 @@ function ChatBot() {
         alignItems: "center",
         justifyContent: "center",
         width: "100%",
-        height: "100vh"
+        minHeight: "100vh",
       }}
     >
       <br />
       <br />
-      <PromptInput />
+      <PromptInput/>
     </div>
   );
 }
@@ -109,7 +122,7 @@ function PromptInput() {
   }
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: "column", gap: 1, alignItems: "center" }}>
+    <Box sx={{ display: 'flex', flexDirection: "column", gap: 1, alignItems: "center", paddingTop: "20px", paddingBottom: "20px" }}>
       <div>
         <Box sx={{ display: 'flex', width: '80vw' }}>
           <div style={{ display: 'flex', gap: 5, justifyContent: 'space-between', minWidth: '100%' }}>
@@ -120,6 +133,7 @@ function PromptInput() {
                 autoComplete='off'
                 autoCapitalize='off'
                 label='Prompt'
+                multiline
                 sx={{
                   //height: '50px',
                   color: 'white',
@@ -162,6 +176,9 @@ function PromptInput() {
         boxSizing: "border-box",
         color: "black",
         width: "80vw",
+        hyphens: "auto",
+        wordBreak: "break-word",
+        overflowWrap: "break-word"
       }}>
         <p>{"Output (20 repeats): " + outputVal}</p>
       </Box>
