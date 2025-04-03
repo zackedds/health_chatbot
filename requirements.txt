@@ -4,3 +4,7 @@ requests
 npm
 flask-cors
 numpy
+faiss-cpu
+numpy
+sentence_transformers
+python-dotenv
