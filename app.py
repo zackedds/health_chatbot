@@ -3,7 +3,7 @@ import sqlite3
 from flask import Flask, flash, redirect, render_template, request, session, jsonify
 from flask_session import Session
 from flask_cors import CORS  # Enable CORS for React frontend
-#from faiss_and_LLM_for_backend.FAISS_LLM_interface_prompted import process_query_and_format_result
+from faiss_and_LLM_for_backend.FAISS_LLM_interface_prompted import process_query_and_format_result
 
 app = Flask(__name__)
 CORS(app)  # Allow cross-origin requests
@@ -34,8 +34,8 @@ def getApiResponse():
     if query:
         queries.append(query)
 
-    #result = process_query_and_format_result(query)
-    result = "query retrieved"
+    result = process_query_and_format_result(query)
+    #result = "query retrieved"
 
     # Insert the query and response into the database
     with sqlite3.connect(DATABASE) as conn:
