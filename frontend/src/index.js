@@ -17,8 +17,8 @@
 // reportWebVitals();
 
 import React from "react";
-import ReactDOM from "react-dom";
-import {useState} from 'react'
+import ReactDOM from "react-dom/client";
+import { useState } from 'react'
 
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -26,26 +26,57 @@ import OutlinedInput from '@mui/material/OutlinedInput'
 import InputAdornment from '@mui/material/InputAdornment'
 import FormControl from "@mui/material/FormControl"
 import InputLabel from "@mui/material/InputLabel"
+import { useEffect, useRef } from "react";
 
 import "../src/styles.css"
 
-window.addEventListener(
-  'error',
-  (event) => {
-    if (
-      event.message &&
-      (event.message.includes('ResizeObserver loop limit exceeded')) || 
-      event.message.includes('ResizeObserver loop completed')) 
-    {
-      event.stopImmediatePropagation();
-    }
-  },
-  true
-);
-
 function ChatBot() {
+  const elementRef = useRef(null);
+  const debounceTimeoutRef = useRef(null);
+
+  useEffect(() => {
+    const errorListener = (e) => {
+      if (e.message && e.message.startsWith('ResizeObserver loop')) {
+        const overlayDiv = document.getElementById('webpack-dev-server-client-overlay-div');
+        const overlay = document.getElementById('webpack-dev-server-client-overlay');
+        if (overlay) {
+          overlay.setAttribute('style', 'display: none');
+        }
+        if (overlayDiv) {
+          overlayDiv.setAttribute('style', 'display: none');
+        }
+      }
+    };
+
+    window.addEventListener('error', errorListener);
+
+    const observer = new ResizeObserver((entries) => {
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+      }
+
+      debounceTimeoutRef.current = setTimeout(() => {
+        requestAnimationFrame(() => {});
+      }, 50);
+    });
+
+    const el = elementRef.current;
+    if (el) {
+      observer.observe(el);
+    }
+
+    return () => {
+      window.removeEventListener('error', errorListener);
+      observer.disconnect();
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+      }
+    };
+  }, []);
+
   return (
     <div
+      ref={elementRef}
       style={{
         background: "lightblue",
         display: "flex",
@@ -55,12 +86,11 @@ function ChatBot() {
         minHeight: "100vh",
       }}
     >
-      <br />
-      <br />
-      <PromptInput/>
+      <PromptInput />
     </div>
   );
 }
+
 
 function PromptInput() {
 
@@ -94,21 +124,37 @@ function PromptInput() {
 
     const data = new FormData();
     data.append('query', String(val));
-    fetch('http://127.0.0.1:5000/query', {
+    let IP = 'http://127.0.0.1:5050/query' // if just local
+    // From now on for flask, make sure you type "flask run --host=0.0.0.0 --port=5050" and not just "flask run"
+    // The above should work on your computer running the front and backend, but won't with other connected devices.
+    // If you only want to check on your computer, no changes are needed
+    // Keep in mind that every time you press enter, there is a delay as a response is generated, each time you press it sends a request so make sure not to use it too much
+
+    // If you want to connect other devices on the network, read carefully
+    // I had to use 'http://10.4.38.133:5050/query'
+    // You need to look at the On Your Network: http://... and add :5050 (not 5000)
+    // For me, for example, it says "On Your Network: http://10.4.38.133:3000"
+    // The important part is 10.4.38.133. If we use x to represent this, you should set let IP = 'https://{x}:5050/query'
+    // Then you should be able to use other devices on the network.
+
+    
+    fetch(IP, {
       method: 'POST',
       body: data,
     })
       .then(response => response.json())
-      .then(result => console.log(result))
-      .catch(error => console.error(error));
+      .then(result => {console.log("Full backend response:", result); updateOutput(result);})
+      .catch(error => console.error(error))
+  }
+
+  const updateOutput = (value) => {
+
+    if (value.indexOf('content') === -1) value = 'Sorry, your request could not be processed.'
+    else value = value.slice(value.indexOf('content') + 11, value.indexOf('refusal') - 4);
 
     if (!responding) {
       setResponding(true)
       let i = 0
-      let value = val
-      for (var j = 0; j < 19; j++) {
-        value += '\n' + val
-      }
       let interval = setInterval(() => {
         i++
         setOutputVal(value.slice(0, i));
@@ -118,8 +164,8 @@ function PromptInput() {
         }
       }, 10)
     }
-
   }
+
 
   return (
     <Box sx={{ display: 'flex', flexDirection: "column", gap: 1, alignItems: "center", paddingTop: "20px", paddingBottom: "20px" }}>
@@ -176,11 +222,11 @@ function PromptInput() {
         boxSizing: "border-box",
         color: "black",
         width: "80vw",
-        hyphens: "auto",
-        wordBreak: "break-word",
+        // hyphens: "auto",
+        // wordBreak: "break-word",
         overflowWrap: "break-word"
       }}>
-        <p>{"Output (20 repeats): " + outputVal}</p>
+        <p style={{color: outputVal.length > 0 ? "black" : "grey"}}>{outputVal.length > 0 ? "" + outputVal : "Chatbot response"}</p>
       </Box>
     </Box>
   );

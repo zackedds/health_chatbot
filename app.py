@@ -10,6 +10,10 @@ CORS(app)  # Allow cross-origin requests
 
 queries = []  # Simple message store
 
+# Configure session to use filesystem (if we wanted to scale, could use Redis)
+app.config["SESSION_TYPE"] = "filesystem"
+Session(app)
+
 DATABASE = "queries_responses.db"
 
 def init_db():
@@ -33,9 +37,17 @@ def getApiResponse():
     query = data.get("query")
     if query:
         queries.append(query)
+    
+    # Retrieve conversation history or init if it doesn't exist
+    conversation_history = session.get("conversation_history", [])
 
-    result = process_query_and_format_result(query)
+    result, result_dict = process_query_and_format_result(query, conversation_history=conversation_history)
     #result = "query retrieved"
+
+    # Update conversation history
+    conversation_history.append({"query": query, "response": result_dict["model_response"]})
+    session["conversation_history"] = conversation_history
+    print(conversation_history)
 
     # Insert the query and response into the database
     with sqlite3.connect(DATABASE) as conn:
@@ -53,6 +65,6 @@ def getApiResponse():
 
     return jsonify(result)
 
+init_db()
 if __name__ == "__main__":
-    init_db()
-    app.run(debug=True)
+    app.run(host='0.0.0.0', port=5050, debug=True)

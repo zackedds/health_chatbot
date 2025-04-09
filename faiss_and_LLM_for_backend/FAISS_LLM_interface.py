@@ -6,7 +6,7 @@ import faiss
 from sentence_transformers import SentenceTransformer, CrossEncoder
 import json
 from typing import List, Dict, Tuple, Optional
-from .load_FAISS_pkl import init_faiss, get_context_for_query
+from faiss_and_LLM_for_backend.load_FAISS_pkl import init_faiss, get_context_for_query
 from dotenv import load_dotenv
 from pathlib import Path
 import ast
@@ -106,13 +106,14 @@ def rerank_contexts(query: str, contexts: List[Dict], top_k: int = 3) -> List[Di
     # return top_k results
     return sorted_contexts[:top_k]
 
-def generate_rag_prompt(query: str, contexts: List[Dict]) -> str:
+def generate_rag_prompt(query: str, contexts: List[Dict], conversation_history: Optional[List[Dict]] = None) -> str:
     """
     Generate a RAG prompt combining the query and retrieved contexts.
     
     Parameters:
         query (str): The user's original query
         contexts (List[Dict]): List of context dictionaries from search
+        conversation_history (List[Dict]): List of previous queries and responses from this session.
         
     Returns:
         str: The formatted prompt for the LLM
@@ -130,7 +131,12 @@ def generate_rag_prompt(query: str, contexts: List[Dict]) -> str:
         "Instead of just repeating the text, synthesize the information into a coherent narrative and feel free to ask follow-up questions if relevant. "
         "Make sure the answer is engaging and helpful without adding unnecessary disclaimers.\n\n"
     )
-    
+    # Give LLM context of entire conversation (for token constraints may need to limit in future)
+    if conversation_history:
+        prompt += "Previous conversation:\n"
+        for turn in conversation_history:
+            prompt += f"User: {turn['query']}\nAssistant: {turn['response']}\n"
+        prompt += "\n"
     # add in contexts retrieved from FAISS
     prompt += "Here is information that might help answer the query:\n"
     for ctx in contexts:
@@ -143,7 +149,7 @@ def generate_rag_prompt(query: str, contexts: List[Dict]) -> str:
     
     return prompt
 
-def process_query(query: str) -> Dict:
+def process_query(query: str, conversation_history: Optional[List[Dict]] = None) -> Dict:
     """
     Process a user query through the RAG system and return the result.
     """
@@ -153,7 +159,8 @@ def process_query(query: str) -> Dict:
     # Re-rank contexts using a cross-encoder, which calculates based on self-attention mechanisms
     contexts = rerank_contexts(query, contexts, top_k=3)
 
-    rag_prompt = generate_rag_prompt(query, contexts)
+    # Generate RAG prompt, including convo history if it exists
+    rag_prompt = generate_rag_prompt(query, contexts, conversation_history=conversation_history)
 
     # Query LLM while passing the original user query to strip repetition. WIP, need to fix the stripping functionality
     llm_response = query_biomistral(rag_prompt, query)
