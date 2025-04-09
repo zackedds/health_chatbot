@@ -3,10 +3,10 @@ import os
 import pickle
 import numpy as np
 import faiss
-from sentence_transformers import SentenceTransformer
+from sentence_transformers import SentenceTransformer, CrossEncoder
 import json
 from typing import List, Dict, Tuple, Optional
-from load_FAISS_pkl import init_faiss, get_context_for_query
+from .load_FAISS_pkl import init_faiss, get_context_for_query
 from dotenv import load_dotenv
 from pathlib import Path
 import ast
@@ -80,6 +80,31 @@ def query_biomistral(prompt: str, user_query: str) -> str:
     except Exception as e:
         print(f"Exception while querying model: {e}")
         return "Sorry, an unexpected error occurred."
+    
+def rerank_contexts(query: str, contexts: List[Dict], top_k: int = 3) -> List[Dict]:
+    """
+    Use a cross-encoder to re-rank the retrieved contexts based on relevance.
+
+    Parameters:
+        query (str): The user's original query
+        contexts (List[Dict]): List of context dictionaries from search
+        top_k (int): Number of top ranked contexts to return once re-ranked
+        
+    Returns:
+        List[Dict]: A list of the top_k context dictionaries ranked based on
+                    the cross-encoder.
+    """
+    # load encoder on device
+    cross_encoder = CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2')
+    # iterate thru each (q, c) pair and get relevance scores
+    scores = cross_encoder.predict([(query, ctx['text']) for ctx in contexts])
+    # append scorefs to contexts
+    for idx, ctx in enumerate(contexts):
+        ctx['score'] = scores[idx]
+    # sort contexts by score
+    sorted_contexts = sorted(contexts, key=lambda x: x['score'], reverse=True)
+    # return top_k results
+    return sorted_contexts[:top_k]
 
 def generate_rag_prompt(query: str, contexts: List[Dict]) -> str:
     """
@@ -122,8 +147,11 @@ def process_query(query: str) -> Dict:
     """
     Process a user query through the RAG system and return the result.
     """
-    # Get contexts from FAISS
+    # Get candidate contexts based on vector-retrieval
     contexts = get_context_for_query(query)
+    
+    # Re-rank contexts using a cross-encoder, which calculates based on self-attention mechanisms
+    contexts = rerank_contexts(query, contexts, top_k=3)
 
     rag_prompt = generate_rag_prompt(query, contexts)
 

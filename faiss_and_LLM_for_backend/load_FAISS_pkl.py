@@ -74,14 +74,14 @@ def search(query, k=3):
 #     "I need to get my lab work done",
 # ]
 
-def get_context_for_query(query, k=3) -> List[Dict]:
+def get_context_for_query(query, k=5) -> List[Dict]:
     """
     Get full context for a query including metadata and text. This will be 
     passed in to the LLM. 
 
     Parameters:
         query | Str | Query from the user
-        k | Int = 3 | Number of top results to return
+        k | Int = 5 | Number of top results to return
     
     Returns:
         contexts | List[Dict] | A list of context dictionaries for each top 

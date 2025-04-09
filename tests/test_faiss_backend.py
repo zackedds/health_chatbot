@@ -1,6 +1,7 @@
 import numpy as np
 import faiss
 from sentence_transformers import SentenceTransformer
+from faiss_and_LLM_for_backend.FAISS_LLM_interface import rerank_contexts
 
 def create_test_index():
 
@@ -61,3 +62,64 @@ def test_mental_health_query():
     top_idx = indices[0][0]
     top_title = metadata[top_idx]["title"]
     assert "Mental Health" in top_title, "Mental health query did not return Mental Health document"
+
+############# Cross-encoder Unit Tests ################
+class MockCrossEncoder:
+    def __init__(self, model_name: str):
+        pass
+
+    def predict(self, pairs):
+        # just a mock encoder, so we want this to be deterministic
+        # just let anything with "counseling" be high scored as a placeholder
+        return [1.0 if "counseling" in text.lower() else 0.0 for _, text in pairs]
+
+def mock_cross_encoder_constructor(model_name: str):
+    return MockCrossEncoder(model_name=model_name)
+
+def test_rerank_with_mock_model(monkeypatch):
+    """Tests that rerank_contexts correctly reranks based on the given Cross Encoder."""
+    # use monkeypatch to get backend to use mock cross encoder
+    monkeypatch.setattr("faiss_and_LLM_for_backend.FAISS_LLM_interface.CrossEncoder", mock_cross_encoder_constructor)
+
+    # define test contexts to simulate diff documents 
+    contexts = [
+        {"title": "General Info", "text": "Our facility provides various general services."},
+        {"title": "Mental Health", "text": "We provide expert counseling and therapy sessions for mental health."},
+        {"title": "Pharmacy", "text": "Pharmacy services including prescription refills are available."},
+    ]
+    query = "I need counseling for my anxiety"
+    ranked = rerank_contexts(query, contexts, top_k=2)
+    assert len(ranked) == 2, "Expected exactly 2 documents to be returned."
+    assert ranked[0]["title"] == "Mental Health", "Expected 'Mental Health' to be ranked highest."
+
+def test_rerank_top_k(monkeypatch):
+    """Tests that rerank_contexts correctly returns the correct number of contexts."""
+    # use monkeypatch to get backend to use mock cross encoder
+    monkeypatch.setattr("faiss_and_LLM_for_backend.FAISS_LLM_interface.CrossEncoder", mock_cross_encoder_constructor)
+    
+    # define test contexts to simulate diff documents 
+    contexts = [
+        {"title": "General Info", "text": "General facility information."},
+        {"title": "Mental Health", "text": "Counseling and therapy sessions are provided here."},
+        {"title": "Pharmacy", "text": "Pharmacy services for prescriptions."},
+        {"title": "Nutrition", "text": "Nutritional guidance and diet planning."},
+    ]
+    query = "I need counseling advice"
+    ranked = rerank_contexts(query, contexts, top_k=3)
+    assert len(ranked) == 3, "Expected top_k number of contexts returned."
+    
+def test_rerank_no_matches(monkeypatch):
+    """Tests that even if scores are not high, rerank_contexts still returns the top_k results."""
+    # use monkeypatch to get backend to use mock cross encoder
+    monkeypatch.setattr("faiss_and_LLM_for_backend.FAISS_LLM_interface.CrossEncoder", mock_cross_encoder_constructor)
+    
+    # define test contexts to simulate diff documents 
+    contexts = [
+        {"title": "General Info", "text": "Basic facility information."},
+        {"title": "Pharmacy", "text": "Pharmacy services with focus on prescriptions."},
+    ]
+    query = "I need nutritional guidance"
+    ranked = rerank_contexts(query, contexts, top_k=2)
+    assert len(ranked) == 2, "Expected two contexts returned even if none match highly."
+
+    

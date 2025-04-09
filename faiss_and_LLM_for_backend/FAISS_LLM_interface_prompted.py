@@ -1,5 +1,5 @@
 import sys
-from FAISS_LLM_interface import process_query
+from .FAISS_LLM_interface import process_query
 
 def process_query_and_format_result(query : str) -> str:
     result = process_query(query)
