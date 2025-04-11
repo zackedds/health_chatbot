@@ -1,7 +1,7 @@
 # team-14-project
-# McKinley Health Center Chatbot — Backend
+# McKinley Health Center Chatbot — Backend AI
 
-This backend is part of a project aimed at simplifying access to student health services at the University of Illinois Urbana-Champaign. It powers an AI-driven chatbot that helps students navigate the McKinley Health Center website by answering natural language questions and returning relevant resources.
+This backend AI is part of a project aimed at simplifying access to student health services at the University of Illinois Urbana-Champaign. It powers an AI-driven chatbot that helps students navigate the McKinley Health Center website by answering natural language questions and returning relevant resources.
 
 ## Overview
 
@@ -41,6 +41,11 @@ The backend performs the following main tasks:
    conda create -n healthbot python=3.11
    conda activate healthbot
    ```
+   Or create and activate a venv environment:
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate
+   ```
 
 2. Install dependencies:
    ```bash
@@ -57,24 +62,6 @@ The backend performs the following main tasks:
    python FAISS_from_json.py
    ```
 
-## Running Backend
-1. Create and activate a conda environment:
-   ```bash
-   conda create -n healthbot python=3.11
-   conda activate healthbot
-   ```
-
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. Run the API server:
-   ```bash
-   python FAISS_LLM_interface_prompted.py
-   ```
-
-
 ## Example Query
 
 Run backend:
@@ -86,6 +73,98 @@ Then test it with:
 ```bash
 "I have a cold, what should I do?"
 ```
+
+# McKinley Health Center Chatbot — Backend Server
+
+## Overview
+
+The backend server performs the following main tasks:
+- Provides a Flask API to connect the backend AI and React frontend.
+- Has a `/query` path that accepts a `PUT` request with the user query.
+- Interfaces the LLM for a response based of the user query.
+- Stores previous user queries in a SQLite database to allow user to see history.
+- Stores previous user queries in FAISS database to provide additional context to the LLM.
+
+## Technologies Used
+
+- **Flask** — Lightweight web framework for serving the API.
+- **SQLite3** — Lightweight local database stored in a .db file.
+
+## Key Files
+
+- `app.py` — Main server Flask file with API routes.
+- `queries_responses.py` — SQLite3 database that stores history of queries and responses.
+- `test_app.py` - Test suite using pyTest framework.
+
+## Running Backend Server
+1. Create and activate a conda environment:
+   ```bash
+   conda create -n healthbot python=3.11
+   conda activate healthbot
+   ```
+   Or create and activate a venv environment:
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate
+   ```
+
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. Run the API server:
+   ```bash
+   python app.py
+   ```
+
+## Running Backend Server Tests
+1. Create and activate a conda environment:
+   ```bash
+   conda create -n healthbot python=3.11
+   conda activate healthbot
+   ```
+   Or create and activate a venv environment:
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate
+   ```
+
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. Run the test suite:
+   ```bash
+   cd tests
+   pytest test_app.py
+   ```
+
+# McKinley Health Center Chatbot — React Frontend
+
+## Running Frontend
+1. Create and activate a conda environment:
+   ```bash
+   conda create -n healthbot python=3.11
+   conda activate healthbot
+   ```
+   Or create and activate a venv environment:
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate
+   ```
+
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. Run the React server:
+   ```bash
+   cd frontend
+   npm start
+   ```
 
 ## Coming Soon
 
