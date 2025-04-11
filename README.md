@@ -22,10 +22,10 @@ The backend performs the following main tasks:
 
 ## Key Files
 
-- `scraper.py` — Scrapes and saves cleaned website text to JSON.
-- `vectorize.py` — Converts scraped text to embeddings and builds the FAISS index.
-- `query.py` — Accepts user queries, retrieves matching content using FAISS, and returns it to the frontend.
-- `load_FAISS_pkl.py` — Loads the FAISS index and metadata for querying.
+- `scrape_json.py` — Scrapes and saves cleaned website text to JSON.
+- `FAISS_from_json.py` — Converts scraped text to embeddings and builds the FAISS index, saves to .pkl file.
+- `load_FAISS_pkl.py` — Loads the FAISS index and metadata for querying from `FAISS_from_json.py`.
+- `FAISS_LLM_interface_prompted.py` — Accepts user queries, retrieves matching content using FAISS, and returns it to the frontend.
 
 ## How It Works
 
@@ -49,12 +49,12 @@ The backend performs the following main tasks:
 
 3. Scrape the website:
    ```bash
-   python scraper.py
+   python scrape_json.py
    ```
 
 4. Build the FAISS index:
    ```bash
-   python vectorize.py
+   python FAISS_from_json.py
    ```
 
 ## Running Backend
@@ -71,7 +71,7 @@ The backend performs the following main tasks:
 
 3. Run the API server:
    ```bash
-   python query.py
+   python FAISS_LLM_interface_prompted.py
    ```
 
 
@@ -91,3 +91,42 @@ Then test it with:
 
 - User query history
 - LLM response caching
+
+
+## What the Hook Does
+
+- Runs pytest before each commit
+- Aborts the commit if any test fails
+- Provides instructions for bypassing the hook if needed
+
+---
+
+## Setup Instructions
+
+In terminal, run:
+
+```bash
+code .git/hooks/pre-commit
+```
+
+Paste in this code:
+
+```bash
+#!/bin/bash
+echo "🔍 Running tests before commit..."
+
+pytest tests/
+if [ $? -ne 0 ]; then
+  echo "Tests failed! Commit aborted."
+  echo "To commit anyways, use: git commit --no-verify -m \"your commit message\""
+  exit 1
+else
+  echo "Tests passed. Proceeding with commit..."
+fi
+```
+
+Then make it executable:
+
+```bash
+chmod +x .git/hooks/pre-commit
+```
