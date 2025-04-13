@@ -27,12 +27,21 @@ import InputAdornment from '@mui/material/InputAdornment'
 import FormControl from "@mui/material/FormControl"
 import InputLabel from "@mui/material/InputLabel"
 import { useEffect, useRef } from "react";
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import OriginalWebsite from "./original";
 
 import "../src/styles.css"
 
 function ChatBot() {
   const elementRef = useRef(null);
   const debounceTimeoutRef = useRef(null);
+
+  const [open, setOpen] = useState(false);
+  const handleClickOpen = () => { setOpen(true); };
+  const handleClose = () => { setOpen(false); };
 
   useEffect(() => {
     const errorListener = (e) => {
@@ -56,7 +65,7 @@ function ChatBot() {
       }
 
       debounceTimeoutRef.current = setTimeout(() => {
-        requestAnimationFrame(() => {});
+        requestAnimationFrame(() => { });
       }, 50);
     });
 
@@ -75,19 +84,45 @@ function ChatBot() {
   }, []);
 
   return (
-    <div
-      ref={elementRef}
-      style={{
-        background: "lightblue",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        width: "100%",
-        minHeight: "100vh",
-      }}
-    >
-      <PromptInput />
+    <div style={{ padding: '0rem', textAlign: 'center' }}>
+
+      <OriginalWebsite />
+      <Button variant="contained" onClick={handleClickOpen} style={{ position: "fixed", bottom: "20px", right: "20px", padding: "10px 20px" }}>
+        Open Chatbot
+      </Button>
+
+      <Dialog
+        open={open}
+        onClose={handleClose}
+        maxWidth="90vw" fullWidth
+        PaperProps={{
+          sx: {borderRadius: "10px"}
+        }}
+        
+      >
+        <DialogTitle id="popup-dialog-title" sx={{backgroundColor: "rgb(229, 228, 226)"}}>McKinley Chatbot</DialogTitle>
+        <DialogContent sx={{backgroundColor: "rgb(229, 228, 226)"}}>
+          <div
+            ref={elementRef}
+            style={{
+              background: 'linear-gradient(45deg, cyan, blue)',
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: "100%",
+              minHeight: "100%",
+              borderRadius: "10px"
+            }}
+          >
+            <PromptInput />
+          </div>
+        </DialogContent>
+        <DialogActions sx={{backgroundColor: "rgb(229, 228, 226)"}}>
+          <Button onClick={handleClose}>Close</Button>
+        </DialogActions>
+      </Dialog>
     </div>
+
   );
 }
 
@@ -137,13 +172,13 @@ function PromptInput() {
     // The important part is 10.4.38.133. If we use x to represent this, you should set let IP = 'https://{x}:5050/query'
     // Then you should be able to use other devices on the network.
 
-    
+
     fetch(IP, {
       method: 'POST',
       body: data,
     })
       .then(response => response.json())
-      .then(result => {console.log("Full backend response:", result); updateOutput(result);})
+      .then(result => { console.log("Full backend response:", result); updateOutput(result); })
       .catch(error => console.error(error))
   }
 
@@ -164,6 +199,30 @@ function PromptInput() {
         }
       }, 10)
     }
+  }
+
+  const updateOutput2 = (value) => {
+
+    if (!responding) {
+      setResponding(true)
+      let i = 0
+      let interval = setInterval(() => {
+        i++
+        setOutputVal(value.slice(0, i));
+        if (i === value.length) {
+          clearInterval(interval)
+          setResponding(false)
+        }
+      }, 10)
+    }
+  }
+
+  const pushFormData2 = () => {
+    var testOutput = ""
+    for (var i = 0; i < 20; i++) {
+      testOutput += val;
+    }
+    updateOutput2(testOutput);
   }
 
 
@@ -212,6 +271,7 @@ function PromptInput() {
                   }}>{""}</FormHelperText> */}
             </FormControl>
             <Button onClick={() => pushFormData()} style={buttonStyle3} disabled={responding || val.length === 0} className={`enterButton ${(responding || val.length === 0) ? "disabled" : ""}`}>Enter</Button>
+            <Button onClick={() => pushFormData2()} style={buttonStyle3} disabled={responding || val.length === 0} className={`enterButton ${(responding || val.length === 0) ? "disabled" : ""}`}>Enter Test</Button>
           </div>
         </Box>
       </div>
@@ -226,7 +286,7 @@ function PromptInput() {
         // wordBreak: "break-word",
         overflowWrap: "break-word"
       }}>
-        <p style={{color: outputVal.length > 0 ? "black" : "grey"}}>{outputVal.length > 0 ? "" + outputVal : "Chatbot response"}</p>
+        <p style={{ color: outputVal.length > 0 ? "black" : "gray" }}>{outputVal.length > 0 ? "" + outputVal : "Chatbot response"}</p>
       </Box>
     </Box>
   );
