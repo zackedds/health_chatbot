@@ -12,11 +12,12 @@ from pathlib import Path
 import ast
 
 
-# using biomistral-7b for now
+# other potential models
 # API_URL = "https://api-inference.huggingface.co/models/BioMistral/BioMistral-7B"
 # API_URL = "https://api-inference.huggingface.co/models/google/flan-t5-small" # testing other models
 # API_URL ="https://api-inference.huggingface.co/models/facebook/bart-large-cnn"
 # API_URL = "https://api-inference.huggingface.co/models/tiiuae/falcon-7b-instruct"
+
 API_URL = "https://router.huggingface.co/nebius/v1/chat/completions"
 
 
@@ -151,8 +152,27 @@ def generate_rag_prompt(query: str, contexts: List[Dict], conversation_history: 
 
 def process_query(query: str, conversation_history: Optional[List[Dict]] = None) -> Dict:
     """
-    Process a user query through the RAG system and return the result.
+    Runs a user query through the RAG pipeline and returns the model's response with sources.
+
+    Steps:
+    - Uses FAISS to retrieve semantically similar document chunks.
+    - Re-ranks the retrieved documents using a cross-encoder model for relevance.
+    - Constructs a context-aware prompt (optionally including conversation history).
+    - Queries the selected LLM via Hugging Face's API.
+    - Returns the original query, the LLM-generated response, and the list of source URLs.
+
+    Parameters:
+        query (str): The user's question or statement.
+        conversation_history (Optional[List[Dict]]): A list of previous interactions.
+
+    Returns:
+        Dict: {
+            'query': str,
+            'model_response': str,
+            'sources': List[Dict{'title': str, 'url': str}]
+        }
     """
+
     # Get candidate contexts based on vector-retrieval
     contexts = get_context_for_query(query)
     
