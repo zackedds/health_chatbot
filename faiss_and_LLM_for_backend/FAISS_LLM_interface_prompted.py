@@ -1,5 +1,5 @@
 import sys
-from faiss_and_LLM_for_backend.FAISS_LLM_interface import process_query
+from FAISS_LLM_interface import process_query
 
 def process_query_and_format_result(query : str, conversation_history=None) -> str:
     """

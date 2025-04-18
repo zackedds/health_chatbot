@@ -6,10 +6,12 @@ import faiss
 from sentence_transformers import SentenceTransformer, CrossEncoder
 import json
 from typing import List, Dict, Tuple, Optional
-from faiss_and_LLM_for_backend.load_FAISS_pkl import init_faiss, get_context_for_query
+from load_FAISS_pkl import init_faiss, get_context_for_query
 from dotenv import load_dotenv
 from pathlib import Path
 import ast
+# uncomment method below if want to include summaries of contexts
+# from transformers import pipeline
 
 
 # other potential models
@@ -37,6 +39,14 @@ headers = {"Authorization": f"Bearer {HUGGINGFACE_API_TOKEN}"} if HUGGINGFACE_AP
 # print(f"Authorization header: {headers.get('Authorization', 'None')}")
 # load embedding model locally
 model = SentenceTransformer('all-MiniLM-L6-v2')
+
+# uncomment method below if want to include summaries of contexts
+# # load summary model
+# summariser = pipeline(
+#     "summarization",
+#     model="facebook/bart-large-cnn",
+#     device = 0 if torch.cuda.is_available() else -1
+# )
 
 def query_biomistral(prompt: str, user_query: str) -> str:
     """
@@ -107,6 +117,36 @@ def rerank_contexts(query: str, contexts: List[Dict], top_k: int = 3) -> List[Di
     # return top_k results
     return sorted_contexts[:top_k]
 
+# uncomment method below if want to include summaries of contexts
+# def summarize_context(text: str, *, max_tokens: int = 1000) -> str:
+#     """
+#     Summarise a context snippet using a dedicated summariser model.
+#     Results are cached via an MD5 hash of the raw text.
+#     """
+#     # ---- caching ---------------------------------------------------------
+#     key = hashlib.md5(text.encode("utf-8")).hexdigest()
+#     if key in summary_cache:
+#         return summary_cache[key]
+#     # ---------------------------------------------------------------------
+
+#     # ---- truncate so we never feed >1024 tokens to BART ------------------
+#     snippet = text[:max_tokens]
+#     # ---------------------------------------------------------------------
+
+#     try:
+#         summary = summariser(
+#             snippet,
+#             max_length=130,     # summariser‑specific kwargs
+#             min_length=30,
+#             do_sample=False,
+#         )[0]["summary_text"]
+#     except Exception as e:
+#         logger.warning(f"Summariser failed ({e}); falling back to first 3 sentences.")
+#         summary = " ".join(snippet.split(".")[:3]) + "."
+
+#     summary_cache[key] = summary
+#     return summary
+
 def generate_rag_prompt(query: str, contexts: List[Dict], conversation_history: Optional[List[Dict]] = None) -> str:
     """
     Generate a RAG prompt combining the query and retrieved contexts.
@@ -144,6 +184,15 @@ def generate_rag_prompt(query: str, contexts: List[Dict], conversation_history: 
         prompt += f"--- Information from {ctx['title']} ---\n"
         # limit context length bc of token limit
         prompt += f"{ctx['text'][:1000]}...\n\n"
+
+    # uncomment code below if want to include summaries as context
+    # prompt += "Here is information that might help answer the query:\n"
+    # for ctx in contexts:
+    #     # Generate or use precomputed summary for each context (parent)
+    #     parent_summary = summarize_context(ctx['text'])
+    #     prompt += f"--- Information from {ctx['title']} ---\n"
+    #     prompt += f"Summary: {parent_summary}\n"
+    #     prompt += f"Details: {ctx['text'][:500]}...\n\n"
     
     # add user query into prompt
     prompt += f"Query: {query}\n"
