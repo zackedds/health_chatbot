@@ -2,13 +2,13 @@ import os
 import sqlite3
 from flask import Flask, flash, redirect, render_template, request, session, jsonify
 from flask_session import Session
-from flask_cors import CORS  # Enable CORS for React frontend
+from flask_cors import CORS  # Enable CORS for React frontend, this lets us connect with React
 from faiss_and_LLM_for_backend.FAISS_LLM_interface_prompted import process_query_and_format_result
 
 app = Flask(__name__)
-CORS(app)  # Allow cross-origin requests
+CORS(app)  # Allow cross-origin requests with React
 
-queries = []  # Simple message store
+queries = []  # Simple message store. This is local and not very useful
 
 # Configure session to use filesystem (if we wanted to scale, could use Redis)
 app.config["SESSION_TYPE"] = "filesystem"
@@ -18,6 +18,7 @@ DATABASE = "queries_responses.db"
 
 def init_db():
     #Create the queries table if it doesn't already exist
+    # Called at the end
     with sqlite3.connect(DATABASE) as conn:
         c = conn.cursor()
         c.execute("""
@@ -35,21 +36,23 @@ def init_db():
 def getApiResponse():
     data = request.form
     query = data.get("query")
+
+    # Adds to local store, but not very useful
     if query:
         queries.append(query)
     
     # Retrieve conversation history or init if it doesn't exist
     conversation_history = session.get("conversation_history", [])
 
+    # Main connection to FAISS LLM
     result, result_dict = process_query_and_format_result(query, conversation_history=conversation_history)
-    #result = "query retrieved"
 
-    # Update conversation history
+    # Update conversation history and session info
     conversation_history.append({"query": query, "response": result_dict["model_response"]})
     session["conversation_history"] = conversation_history
-    print(conversation_history)
 
     # Insert the query and response into the database
+    # Raw SQL commands, not very safe or robust
     with sqlite3.connect(DATABASE) as conn:
         c = conn.cursor()
         c.execute("INSERT INTO queries (query, response) VALUES (?, ?)", (query, result))
@@ -57,6 +60,7 @@ def getApiResponse():
 
         last_inserted_id = c.lastrowid
         
+        # Quick test by selecting the query we just inserted
         c.execute("SELECT id, query, response, timestamp FROM queries WHERE id = ?", (last_inserted_id,))
         inserted_row = c.fetchone()
         
@@ -65,6 +69,7 @@ def getApiResponse():
 
     return jsonify(result)
 
+# Initialize database and run app if the file is ran as 'python app.py'
 init_db()
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=5050, debug=True)
