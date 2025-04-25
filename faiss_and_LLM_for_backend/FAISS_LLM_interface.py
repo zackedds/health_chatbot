@@ -69,6 +69,10 @@ def query_biomistral(prompt: str, user_query: str) -> str:
         "model": "aaditya/Llama3-OpenBioLLM-70B"
     }
 
+    # TODO: Improve request robustness
+    # - Implement retries a backoff incase of API faliures.
+    # - Add timeout handling to prevent hanging requests.
+    # - Handle and log different HTTP error codes.
     try:
         response = requests.post(API_URL, headers=headers, json=payload)
         if response.status_code != 200:
