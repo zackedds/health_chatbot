@@ -5,6 +5,14 @@ from flask_session import Session
 from flask_cors import CORS  # Enable CORS for React frontend, this lets us connect with React
 from faiss_and_LLM_for_backend.FAISS_LLM_interface_prompted import process_query_and_format_result
 
+"""
+TODO:
+- Add a API route to fetch previous entries from history and fill the chatbox
+- Provide suggestions for the user based on previous responses 
+- Add potential debugging or data logging routes so that the user can see their chat history and trends
+- Allow auto-redirection based on responses (i.e. redirecting to a specific page the user requested)
+"""
+
 app = Flask(__name__)
 CORS(app)  # Allow cross-origin requests with React
 
