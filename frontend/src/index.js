@@ -43,6 +43,7 @@ function ChatBot() {
   const handleClickOpen = () => { setOpen(true); };
   const handleClose = () => { setOpen(false); };
 
+  // Resize error suppression, error is most likely benign
   useEffect(() => {
     const errorListener = (e) => {
       if (e.message && e.message.startsWith('ResizeObserver loop')) {
@@ -86,11 +87,15 @@ function ChatBot() {
   return (
     <div style={{ padding: '0rem', textAlign: 'center' }}>
 
+      {/* "original website" although for demo purposes has nothing but a gradient background */}
       <OriginalWebsite />
+
+      {/* Button for the chatbot popup */}
       <Button variant="contained" onClick={handleClickOpen} style={{ position: "fixed", bottom: "20px", right: "20px", padding: "10px 20px" }}>
         Open Chatbot
       </Button>
 
+      {/* Popup contents and styling*/}
       <Dialog
         open={open}
         onClose={handleClose}
@@ -102,6 +107,7 @@ function ChatBot() {
       >
         <DialogTitle id="popup-dialog-title" sx={{backgroundColor: "rgb(229, 228, 226)"}}>McKinley Chatbot</DialogTitle>
         <DialogContent sx={{backgroundColor: "rgb(229, 228, 226)"}}>
+          {/* Actual contents of the chatbot */}
           <div
             ref={elementRef}
             style={{
@@ -129,14 +135,6 @@ function ChatBot() {
 
 function PromptInput() {
 
-  // const [showPassword, setShowPassword] = React.useState(false);
-
-  // const handleClickShowPassword = () => setShowPassword((show) => !show);
-
-  // const handleMouseDownPassword = (event) => {
-  //   event.preventDefault();
-  // }
-
   const buttonStyle3 = {
     minWidth: 200,
     minHeight: '100%',
@@ -155,6 +153,7 @@ function PromptInput() {
 
   const [responding, setResponding] = useState(false)
 
+  // for pushing the data to the LLM backend
   const pushFormData = () => {
 
     const data = new FormData();
@@ -182,11 +181,13 @@ function PromptInput() {
       .catch(error => console.error(error))
   }
 
+  // Setting the output from the LLM
   const updateOutput = (value) => {
 
     if (value.indexOf('content') === -1) value = 'Sorry, your request could not be processed.'
     else value = value.slice(value.indexOf('content') + 11, value.indexOf('refusal') - 4);
 
+    // Animation for the LLM output
     if (!responding) {
       setResponding(true)
       let i = 0
@@ -201,8 +202,8 @@ function PromptInput() {
     }
   }
 
+  // test output function, does not pull from the api
   const updateOutput2 = (value) => {
-
     if (!responding) {
       setResponding(true)
       let i = 0
@@ -217,15 +218,16 @@ function PromptInput() {
     }
   }
 
+  // pushes input as ouput (for testing purposes) but 20 times
   const pushFormData2 = () => {
     var testOutput = ""
     for (var i = 0; i < 20; i++) {
-      testOutput += val;
+      testOutput += val + " ";
     }
     updateOutput2(testOutput);
   }
 
-
+// all of the actual chatbot content
   return (
     <Box sx={{ display: 'flex', flexDirection: "column", gap: 1, alignItems: "center", paddingTop: "20px", paddingBottom: "20px" }}>
       <div>
