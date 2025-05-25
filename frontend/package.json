@@ -1,24 +1,10 @@
 {
-  "name": "first",
-  "version": "0.1.0",
-  "private": true,
-  "dependencies": {
-    "@emotion/react": "^11.13.0",
-    "@emotion/styled": "^11.13.0",
-    "@mui/icons-material": "^5.16.6",
-    "@mui/material": "^5.16.5",
-    "@mui/styled-engine-sc": "^6.0.0-alpha.18",
-    "@testing-library/jest-dom": "^5.17.0",
-    "@testing-library/react": "^13.4.0",
-    "@testing-library/user-event": "^13.5.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-grid-layout": "^1.4.1",
-    "react-redux": "^9.1.2",
-    "react-scripts": "^5.0.1",
-    "react-spring": "^9.7.4",
-    "styled-components": "^6.1.12",
-    "web-vitals": "^2.1.4"
+  "name": "health_chatbot",
+  "version": "1.0.0",
+  "description": "This backend AI is part of a project aimed at simplifying access to student health services at the University of Illinois Urbana-Champaign. It powers an AI-driven chatbot that helps students navigate the McKinley Health Center website by answering natural language questions and returning relevant resources.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
   },
   "scripts": {
     "start": "react-scripts start",
@@ -26,11 +12,17 @@
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@mui/icons-material": "^7.1.0",
+    "@mui/material": "^7.1.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-scripts": "^5.0.1"
   },
   "browserslist": {
     "production": [
