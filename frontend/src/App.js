@@ -76,7 +76,7 @@ function App() {
       const formData = new FormData();
       formData.append('query', input);
 
-      const response = await fetch('nphttp://127.0.0.1:5050/query', {
+      const response = await fetch('http://127.0.0.1:5050/query', {
         method: 'POST',
         body: formData,
       });
