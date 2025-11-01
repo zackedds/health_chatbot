@@ -1,0 +1,46 @@
+2025-11-01 15:50:36 - __main__ - INFO - ================================================================================
+2025-11-01 15:50:36 - __main__ - INFO - 🚀 Starting UIUC Chatbot Server
+2025-11-01 15:50:36 - __main__ - INFO - Environment: development
+2025-11-01 15:50:36 - __main__ - INFO - Debug Mode: True
+2025-11-01 15:50:36 - __main__ - INFO - LLM Provider: huggingface
+2025-11-01 15:50:36 - __main__ - INFO - Host: 0.0.0.0:5050
+2025-11-01 15:50:36 - __main__ - INFO - ================================================================================
+2025-11-01 15:50:36 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5050
+ * Running on http://10.192.99.117:5050
+2025-11-01 15:50:36 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-01 15:50:36 - werkzeug - INFO -  * Restarting with stat
+2025-11-01 15:50:40 - __main__ - INFO - ================================================================================
+2025-11-01 15:50:40 - __main__ - INFO - 🚀 Starting UIUC Chatbot Server
+2025-11-01 15:50:40 - __main__ - INFO - Environment: development
+2025-11-01 15:50:40 - __main__ - INFO - Debug Mode: True
+2025-11-01 15:50:40 - __main__ - INFO - LLM Provider: huggingface
+2025-11-01 15:50:40 - __main__ - INFO - Host: 0.0.0.0:5050
+2025-11-01 15:50:40 - __main__ - INFO - ================================================================================
+2025-11-01 15:50:40 - werkzeug - WARNING -  * Debugger is active!
+2025-11-01 15:50:40 - werkzeug - INFO -  * Debugger PIN: 103-503-999
+2025-11-01 15:50:54 - backend.api.routes - INFO - Received query: drugs
+2025-11-01 15:50:54 - backend.services.rag_service - INFO - Processing query: drugs
+2025-11-01 15:50:54 - backend.services.rag_service - INFO - Retrieving top 5 documents
+2025-11-01 15:50:55 - backend.services.rag_service - INFO - Re-ranking to top 3
+2025-11-01 15:50:55 - backend.services.rag_service - INFO - Querying LLM
+2025-11-01 15:50:55 - backend.services.llm_service - INFO - Generating response using huggingface
+2025-11-01 15:50:55 - backend.services.llm_service - ERROR - HuggingFace API error: 404 - Not Found
+2025-11-01 15:50:55 - backend.services.rag_service - INFO - Query processed successfully
+2025-11-01 15:50:55 - backend.api.routes - INFO - 📝 Query: drugs
+2025-11-01 15:50:55 - backend.api.routes - INFO - 🔍 Retrieved 3 sources:
+2025-11-01 15:50:55 - backend.api.routes - INFO -   1. Pharmacy | McKinley Health Center | UIUC
+2025-11-01 15:50:55 - backend.api.routes - INFO -      https://mckinley.illinois.edu/medical-services/pharmacy
+2025-11-01 15:50:55 - backend.api.routes - INFO -   2. Laboratory | McKinley Health Center | UIUC
+2025-11-01 15:50:55 - backend.api.routes - INFO -      https://mckinley.illinois.edu/medical-services/laboratory
+2025-11-01 15:50:55 - backend.api.routes - INFO -   3. Medical Marijuana Policy | McKinley Health Center | UIUC
+2025-11-01 15:50:55 - backend.api.routes - INFO -      https://mckinley.illinois.edu/medical-services/medical-marijuana-policy
+2025-11-01 15:50:55 - backend.api.routes - ERROR - Error handling query: table queries has no column named sources
+Traceback (most recent call last):
+  File "/Users/zackedds/Desktop/_/active projects/health_chatbot/backend/api/routes.py", line 66, in handle_query
+    database.save_query(
+  File "/Users/zackedds/Desktop/_/active projects/health_chatbot/backend/models/database.py", line 77, in save_query
+    cursor.execute(
+sqlite3.OperationalError: table queries has no column named sources
+2025-11-01 15:50:55 - werkzeug - INFO - 127.0.0.1 - - [01/Nov/2025 15:50:55] "[35m[1mPOST /query HTTP/1.1[0m" 500 -

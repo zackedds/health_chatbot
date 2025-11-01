@@ -3,6 +3,7 @@ import numpy as np
 import faiss
 from sentence_transformers import SentenceTransformer
 import json
+import os
 from typing import List, Dict, Tuple, Optional
 
 # load embedding model locally
@@ -13,19 +14,29 @@ index = None
 metadata = None
 scraped_data = None
 
-def init_faiss(faiss_index_path="faiss_and_LLM_for_backend/faiss_index.pkl", 
-               scraped_data_path="faiss_and_LLM_for_backend/scraped_data_clean.json"):
+# Get default paths relative to this file's location
+_default_dir = os.path.dirname(os.path.abspath(__file__))
+_default_index = os.path.join(_default_dir, "faiss_index.pkl")
+_default_data = os.path.join(_default_dir, "scraped_data_clean.json")
+
+def init_faiss(faiss_index_path=None, scraped_data_path=None):
     """
     Initializes FAISS index and metadata and loads the scraped data.
 
     Parameters:
-        faiss_index_path | Str | Path to McKinley FAISS index
-        scraped_data_path | Str | Path to json file with scraped data
+        faiss_index_path | Str | Path to McKinley FAISS index (default: uses file's directory)
+        scraped_data_path | Str | Path to json file with scraped data (default: uses file's directory)
 
-    Retunrs:
+    Returns:
         Bool: True if the initialization was successful
     """
     global index, metadata, scraped_data
+
+    # Use default paths if not provided
+    if faiss_index_path is None:
+        faiss_index_path = _default_index
+    if scraped_data_path is None:
+        scraped_data_path = _default_data
 
     # Load the FAISS index
     with open(faiss_index_path, "rb") as f:

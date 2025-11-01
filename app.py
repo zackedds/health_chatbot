@@ -1,83 +1,73 @@
+"""
+UIUC Chatbot - Flask Application Entry Point
+A RAG-based information retrieval system for UIUC resources.
+"""
+
 import os
-import sqlite3
-from flask import Flask, flash, redirect, render_template, request, session, jsonify
+from flask import Flask
 from flask_session import Session
-from flask_cors import CORS  # Enable CORS for React frontend, this lets us connect with React
-from faiss_and_LLM_for_backend.FAISS_LLM_interface_prompted import process_query_and_format_result
+from flask_cors import CORS
 
-"""
-TODO:
-- Add a API route to fetch previous entries from history and fill the chatbox
-- Provide suggestions for the user based on previous responses 
-- Add potential debugging or data logging routes so that the user can see their chat history and trends
-- Allow auto-redirection based on responses (i.e. redirecting to a specific page the user requested)
-"""
+from backend.config import get_config
+from backend.utils.logger import setup_logging
+from backend.api.routes import api
 
+# Initialize configuration
+config = get_config()
+
+# Setup logging
+setup_logging(
+    log_level='DEBUG' if config.DEBUG else 'INFO',
+    log_file='backend.log' if config.DEBUG else None
+)
+
+# Create Flask app
 app = Flask(__name__)
-CORS(app)  # Allow cross-origin requests with React
+app.config.from_object(config)
 
-queries = []  # Simple message store. This is local and not very useful
+# Enable CORS for React frontend
+CORS(app, resources={r"/*": {"origins": config.CORS_ORIGINS}})
 
-# Configure session to use filesystem (if we wanted to scale, could use Redis)
-app.config["SESSION_TYPE"] = "filesystem"
+# Configure session
 Session(app)
 
-DATABASE = "queries_responses.db"
+# Register API blueprint
+app.register_blueprint(api)
 
-def init_db():
-    #Create the queries table if it doesn't already exist
-    # Called at the end
-    with sqlite3.connect(DATABASE) as conn:
-        c = conn.cursor()
-        c.execute("""
-            CREATE TABLE IF NOT EXISTS queries (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                query TEXT NOT NULL,
-                response TEXT NOT NULL,
-                timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
-            )
-        """)
-        conn.commit()
-
-# New API route to receive messages
-@app.route("/query", methods=["POST"])
-def getApiResponse():
-    data = request.form
-    query = data.get("query")
-
-    # Adds to local store, but not very useful
-    if query:
-        queries.append(query)
-    
-    # Retrieve conversation history or init if it doesn't exist
-    conversation_history = session.get("conversation_history", [])
-
-    # Main connection to FAISS LLM
-    result, result_dict = process_query_and_format_result(query, conversation_history=conversation_history)
-
-    # Update conversation history and session info
-    conversation_history.append({"query": query, "response": result_dict["model_response"]})
-    session["conversation_history"] = conversation_history
-
-    # Insert the query and response into the database
-    # Raw SQL commands, not very safe or robust
-    with sqlite3.connect(DATABASE) as conn:
-        c = conn.cursor()
-        c.execute("INSERT INTO queries (query, response) VALUES (?, ?)", (query, result))
-        conn.commit()
-
-        last_inserted_id = c.lastrowid
-        
-        # Quick test by selecting the query we just inserted
-        c.execute("SELECT id, query, response, timestamp FROM queries WHERE id = ?", (last_inserted_id,))
-        inserted_row = c.fetchone()
-        
-        print("Just inserted row:", inserted_row)
+# Ensure data directory exists
+config.ensure_data_dir()
 
 
-    return jsonify(result)
+@app.route('/')
+def index():
+    """Root endpoint"""
+    return {
+        "name": "UIUC Chatbot API",
+        "version": "2.0.0",
+        "status": "running",
+        "endpoints": {
+            "/query": "POST - Submit a query",
+            "/history": "GET - Get query history",
+            "/stats": "GET - Get usage statistics",
+            "/health": "GET - Health check"
+        }
+    }
 
-# Initialize database and run app if the file is ran as 'python app.py'
-init_db()
+
 if __name__ == "__main__":
-    app.run(host='0.0.0.0', port=5050, debug=True)
+    import logging
+    logger = logging.getLogger(__name__)
+    
+    logger.info("=" * 80)
+    logger.info("🚀 Starting UIUC Chatbot Server")
+    logger.info(f"Environment: {config.FLASK_ENV}")
+    logger.info(f"Debug Mode: {config.DEBUG}")
+    logger.info(f"LLM Provider: {config.LLM_PROVIDER}")
+    logger.info(f"Host: {config.HOST}:{config.PORT}")
+    logger.info("=" * 80)
+    
+    app.run(
+        host=config.HOST,
+        port=config.PORT,
+        debug=config.DEBUG
+    )
