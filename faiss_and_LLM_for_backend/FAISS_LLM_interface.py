@@ -6,7 +6,7 @@ import faiss
 from sentence_transformers import SentenceTransformer, CrossEncoder
 import json
 from typing import List, Dict, Tuple, Optional
-from load_FAISS_pkl import init_faiss, get_context_for_query
+from .load_FAISS_pkl import init_faiss, get_context_for_query
 from dotenv import load_dotenv
 from pathlib import Path
 import ast
